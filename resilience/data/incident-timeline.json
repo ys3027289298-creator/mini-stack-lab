@@ -1,0 +1,57 @@
+{
+  "id": "incident-2026-w48-downstream-slow",
+  "description": "上周下游服务变慢引发同步重试尖峰的故障时序（录制式时间线，毫秒）。重放时该时序固定不变，配合固定 seed 的确定性抖动，保证两次重放熔断次数一致。",
+  "seed": 20261202,
+  "durationMs": 120000,
+  "replay": {
+    "clientCount": 60,
+    "intervalMs": 1000,
+    "maxRetries": 3,
+    "timeoutMs": 2000,
+    "jitterAmplitude": 0.5,
+    "breakerEnabled": true,
+    "windowMs": 10000,
+    "minSamples": 20,
+    "arrivalIntervalMs": 1000,
+    "arrivalsPerTick": 10,
+    "healthyLatencyMs": 40,
+    "healthyFailureRate": 0.02,
+    "downLatencyMs": 1
+  },
+  "chain": {
+    "clientCount": 40,
+    "aTimeoutMs": 3000,
+    "bTimeoutMs": 6000,
+    "intervalMs": 1000,
+    "maxRetries": 3,
+    "jitterAmplitude": 0.5,
+    "windowMs": 10000,
+    "minSamples": 20
+  },
+  "downstream": {
+    "healthyLatencyMs": 40,
+    "healthyFailureRate": 0.02,
+    "faults": [
+      {
+        "startMs": 0,
+        "endMs": 45000,
+        "kind": "slow",
+        "latencyMs": 8000,
+        "note": "下游依赖变慢：处理时延 8s 超过调用方 2s 超时，调用全部超时失败"
+      },
+      {
+        "startMs": 45000,
+        "endMs": 55000,
+        "kind": "down",
+        "latencyMs": 1,
+        "note": "无防护的重试尖峰把下游彻底打挂：快速失败"
+      },
+      {
+        "startMs": 55000,
+        "endMs": 120000,
+        "kind": "healthy",
+        "note": "下游恢复"
+      }
+    ]
+  }
+}

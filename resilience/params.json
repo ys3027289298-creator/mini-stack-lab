@@ -1,0 +1,30 @@
+{
+  "jitterAmplitude": 0.5,
+  "jitterAmplitudePercent": 50,
+  "circuitThreshold": 0.108437,
+  "thresholdFormula": "threshold = mean(normalWindowFailureRate) + k * std(normalWindowFailureRate)",
+  "thresholdBasis": {
+    "k": 3,
+    "samples": 40,
+    "meanFailureRate": 0.04875,
+    "stdFailureRate": 0.019896,
+    "variance": 0.00039583,
+    "falseTripProbabilityPerWindow": 0.0013499672813147567
+  },
+  "backoffMs": 30000,
+  "backoffFormula": "backoffMs = median(historicalRecoveryMs) + probeWindowMs",
+  "backoffBasis": {
+    "samples": 11,
+    "medianRecoveryMs": 20000,
+    "probeWindowMs": 10000
+  },
+  "acceptance": {
+    "toleranceRatio": 0.2,
+    "doubleReplayIdentical": true,
+    "replayRuns": 2,
+    "breakerTrips": 2,
+    "chainDoubleReplayIdentical": true,
+    "chainBcBreakerTrips": 1
+  },
+  "generatedBy": "node resilience/replay.mjs --write-params"
+}

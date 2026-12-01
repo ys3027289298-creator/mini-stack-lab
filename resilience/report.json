@@ -1,0 +1,682 @@
+{
+  "tool": "mini-stack-lab/resilience",
+  "version": "1.0.0",
+  "timelineId": "incident-2026-w48-downstream-slow",
+  "timelinePath": "resilience/data/incident-timeline.json",
+  "parameters": {
+    "jitterAmplitude": 0.5,
+    "jitterAmplitudePercent": 50,
+    "circuitThreshold": 0.108437,
+    "thresholdFormula": "threshold = mean(normalWindowFailureRate) + k * std(normalWindowFailureRate)",
+    "thresholdBasis": {
+      "k": 3,
+      "samples": 40,
+      "meanFailureRate": 0.04875,
+      "stdFailureRate": 0.019896,
+      "variance": 0.00039583,
+      "falseTripProbabilityPerWindow": 0.0013499672813147567
+    },
+    "backoffMs": 30000,
+    "backoffFormula": "backoffMs = median(historicalRecoveryMs) + probeWindowMs",
+    "backoffBasis": {
+      "samples": 11,
+      "medianRecoveryMs": 20000,
+      "probeWindowMs": 10000
+    }
+  },
+  "acceptance": {
+    "toleranceRatio": 0.2,
+    "doubleReplayIdentical": true,
+    "replayRuns": 2,
+    "breakerTrips": 2,
+    "chainDoubleReplayIdentical": true,
+    "chainBcBreakerTrips": 1
+  },
+  "replay": {
+    "calibrated": {
+      "breakerTrips": 2,
+      "breakerState": "closed",
+      "tripLog": [
+        {
+          "trip": 1,
+          "atMs": 2000,
+          "reason": "rate-exceeded",
+          "rate": 1
+        },
+        {
+          "trip": 2,
+          "atMs": 34000,
+          "reason": "probe-failed",
+          "rate": null
+        }
+      ],
+      "counts": {
+        "requests": 1270,
+        "succeeded": 582,
+        "exhausted": 677,
+        "shorted": 2675,
+        "allowedToDownstream": 694,
+        "probes": 2,
+        "retries": 2099,
+        "downstreamOk": 582,
+        "downstreamTimeout": 91,
+        "downstreamDown": 0,
+        "downstreamError": 11
+      },
+      "metrics": {
+        "burstFirstRetryCount": 60,
+        "burstFirstRetrySpreadMs": 957.2273541707546,
+        "maxDownstreamCallsPerSecond": 70,
+        "maxRetryAttemptsPerSecond": 99,
+        "downstreamDispatchBuckets": [
+          {
+            "second": 0,
+            "count": 70
+          },
+          {
+            "second": 1,
+            "count": 10
+          },
+          {
+            "second": 2,
+            "count": 10
+          },
+          {
+            "second": 32,
+            "count": 1
+          },
+          {
+            "second": 64,
+            "count": 28
+          },
+          {
+            "second": 65,
+            "count": 15
+          },
+          {
+            "second": 66,
+            "count": 10
+          },
+          {
+            "second": 67,
+            "count": 11
+          },
+          {
+            "second": 68,
+            "count": 10
+          },
+          {
+            "second": 69,
+            "count": 10
+          },
+          {
+            "second": 70,
+            "count": 10
+          },
+          {
+            "second": 71,
+            "count": 10
+          }
+        ],
+        "retryBuckets": [
+          {
+            "second": 2,
+            "count": 29
+          },
+          {
+            "second": 3,
+            "count": 88
+          },
+          {
+            "second": 4,
+            "count": 99
+          },
+          {
+            "second": 5,
+            "count": 76
+          },
+          {
+            "second": 6,
+            "count": 47
+          },
+          {
+            "second": 7,
+            "count": 37
+          },
+          {
+            "second": 8,
+            "count": 31
+          },
+          {
+            "second": 9,
+            "count": 25
+          },
+          {
+            "second": 10,
+            "count": 32
+          },
+          {
+            "second": 11,
+            "count": 29
+          },
+          {
+            "second": 12,
+            "count": 33
+          },
+          {
+            "second": 13,
+            "count": 27
+          }
+        ]
+      },
+      "config": {
+        "jitterAmplitude": 0.5,
+        "threshold": 0.108437,
+        "backoffMs": 30000,
+        "breakerEnabled": true,
+        "maxRetries": 3,
+        "intervalMs": 1000
+      }
+    },
+    "fixedNoProtection": {
+      "breakerTrips": 0,
+      "breakerState": "disabled",
+      "tripLog": [],
+      "counts": {
+        "requests": 1270,
+        "succeeded": 680,
+        "exhausted": 580,
+        "shorted": 0,
+        "allowedToDownstream": 3080,
+        "probes": 0,
+        "retries": 1810,
+        "downstreamOk": 680,
+        "downstreamTimeout": 1860,
+        "downstreamDown": 520,
+        "downstreamError": 10
+      },
+      "metrics": {
+        "burstFirstRetryCount": 60,
+        "burstFirstRetrySpreadMs": 0,
+        "maxDownstreamCallsPerSecond": 100,
+        "maxRetryAttemptsPerSecond": 90,
+        "downstreamDispatchBuckets": [
+          {
+            "second": 0,
+            "count": 70
+          },
+          {
+            "second": 1,
+            "count": 10
+          },
+          {
+            "second": 2,
+            "count": 10
+          },
+          {
+            "second": 3,
+            "count": 80
+          },
+          {
+            "second": 4,
+            "count": 20
+          },
+          {
+            "second": 5,
+            "count": 20
+          },
+          {
+            "second": 6,
+            "count": 90
+          },
+          {
+            "second": 7,
+            "count": 30
+          },
+          {
+            "second": 8,
+            "count": 30
+          },
+          {
+            "second": 9,
+            "count": 100
+          },
+          {
+            "second": 10,
+            "count": 40
+          },
+          {
+            "second": 11,
+            "count": 40
+          }
+        ],
+        "retryBuckets": [
+          {
+            "second": 3,
+            "count": 70
+          },
+          {
+            "second": 4,
+            "count": 10
+          },
+          {
+            "second": 5,
+            "count": 10
+          },
+          {
+            "second": 6,
+            "count": 80
+          },
+          {
+            "second": 7,
+            "count": 20
+          },
+          {
+            "second": 8,
+            "count": 20
+          },
+          {
+            "second": 9,
+            "count": 90
+          },
+          {
+            "second": 10,
+            "count": 30
+          },
+          {
+            "second": 11,
+            "count": 30
+          },
+          {
+            "second": 12,
+            "count": 30
+          },
+          {
+            "second": 13,
+            "count": 30
+          },
+          {
+            "second": 14,
+            "count": 30
+          }
+        ]
+      },
+      "config": {
+        "jitterAmplitude": 0,
+        "threshold": 0.108437,
+        "backoffMs": 30000,
+        "breakerEnabled": false,
+        "maxRetries": 3,
+        "intervalMs": 1000
+      }
+    },
+    "jitterOnly": {
+      "breakerTrips": 0,
+      "breakerState": "disabled",
+      "tripLog": [],
+      "counts": {
+        "requests": 1270,
+        "succeeded": 675,
+        "exhausted": 585,
+        "shorted": 0,
+        "allowedToDownstream": 3091,
+        "probes": 0,
+        "retries": 1821,
+        "downstreamOk": 675,
+        "downstreamTimeout": 1874,
+        "downstreamDown": 523,
+        "downstreamError": 9
+      },
+      "metrics": {
+        "burstFirstRetryCount": 60,
+        "burstFirstRetrySpreadMs": 957.2273541707546,
+        "maxDownstreamCallsPerSecond": 85,
+        "maxRetryAttemptsPerSecond": 75,
+        "downstreamDispatchBuckets": [
+          {
+            "second": 0,
+            "count": 70
+          },
+          {
+            "second": 1,
+            "count": 10
+          },
+          {
+            "second": 2,
+            "count": 39
+          },
+          {
+            "second": 3,
+            "count": 57
+          },
+          {
+            "second": 4,
+            "count": 20
+          },
+          {
+            "second": 5,
+            "count": 52
+          },
+          {
+            "second": 6,
+            "count": 60
+          },
+          {
+            "second": 7,
+            "count": 34
+          },
+          {
+            "second": 8,
+            "count": 57
+          },
+          {
+            "second": 9,
+            "count": 71
+          },
+          {
+            "second": 10,
+            "count": 43
+          },
+          {
+            "second": 11,
+            "count": 44
+          }
+        ],
+        "retryBuckets": [
+          {
+            "second": 2,
+            "count": 29
+          },
+          {
+            "second": 3,
+            "count": 47
+          },
+          {
+            "second": 4,
+            "count": 10
+          },
+          {
+            "second": 5,
+            "count": 42
+          },
+          {
+            "second": 6,
+            "count": 50
+          },
+          {
+            "second": 7,
+            "count": 24
+          },
+          {
+            "second": 8,
+            "count": 47
+          },
+          {
+            "second": 9,
+            "count": 61
+          },
+          {
+            "second": 10,
+            "count": 33
+          },
+          {
+            "second": 11,
+            "count": 34
+          },
+          {
+            "second": 12,
+            "count": 25
+          },
+          {
+            "second": 13,
+            "count": 30
+          }
+        ]
+      },
+      "config": {
+        "jitterAmplitude": 0.5,
+        "threshold": 0.108437,
+        "backoffMs": 30000,
+        "breakerEnabled": false,
+        "maxRetries": 3,
+        "intervalMs": 1000
+      }
+    }
+  },
+  "chain": {
+    "noBreakerAmplification": {
+      "placement": "none",
+      "breakerTrips": 0,
+      "tripLog": [],
+      "counts": {
+        "aRequests": 40,
+        "aAttempts": 160,
+        "aRetries": 120,
+        "aSuccess": 0,
+        "aExhausted": 40,
+        "bCallsToC": 160,
+        "cReceived": 160,
+        "bShorted": 0,
+        "cCompleted": 160
+      },
+      "amplification": 4,
+      "cPeakInFlight": 98
+    },
+    "bcLayerBreaker": {
+      "placement": "bc",
+      "breakerTrips": 1,
+      "tripLog": [
+        {
+          "trip": 1,
+          "atMs": 6000,
+          "reason": "rate-exceeded",
+          "rate": 1
+        }
+      ],
+      "counts": {
+        "aRequests": 40,
+        "aAttempts": 160,
+        "aRetries": 120,
+        "aSuccess": 0,
+        "aExhausted": 40,
+        "bCallsToC": 80,
+        "cReceived": 80,
+        "bShorted": 80,
+        "cCompleted": 80
+      },
+      "amplification": 2,
+      "cPeakInFlight": 80
+    },
+    "doubleReplayIdentical": true
+  },
+  "jitterExperiment": {
+    "oneSecondBuckets": [
+      {
+        "clients": 120,
+        "intervalMs": 1000,
+        "amplitude": 0.1,
+        "bucketMs": 1000,
+        "anchorMs": 200,
+        "peakBucket": 120,
+        "peakShare": 1,
+        "maxCluster": 120,
+        "clusterWindowMs": 1000,
+        "spanMs": 195.46726467087865,
+        "minMs": 1102.4035582318902,
+        "maxMs": 1297.8708229027689,
+        "buckets": [
+          {
+            "bucket": 1,
+            "count": 120
+          }
+        ]
+      },
+      {
+        "clients": 120,
+        "intervalMs": 1000,
+        "amplitude": 0.5,
+        "bucketMs": 1000,
+        "anchorMs": 200,
+        "peakBucket": 86,
+        "peakShare": 0.7166666666666667,
+        "maxCluster": 120,
+        "clusterWindowMs": 1000,
+        "spanMs": 977.3363233543932,
+        "minMs": 712.017791159451,
+        "maxMs": 1689.3541145138443,
+        "buckets": [
+          {
+            "bucket": 0,
+            "count": 34
+          },
+          {
+            "bucket": 1,
+            "count": 86
+          }
+        ]
+      }
+    ],
+    "fineBuckets100ms": [
+      {
+        "clients": 120,
+        "intervalMs": 1000,
+        "amplitude": 0,
+        "bucketMs": 100,
+        "anchorMs": 0,
+        "peakBucket": 120,
+        "peakShare": 1,
+        "maxCluster": 120,
+        "clusterWindowMs": 100,
+        "spanMs": 0,
+        "minMs": 1000,
+        "maxMs": 1000,
+        "buckets": [
+          {
+            "bucket": 10,
+            "count": 120
+          }
+        ]
+      },
+      {
+        "clients": 120,
+        "intervalMs": 1000,
+        "amplitude": 0.1,
+        "bucketMs": 100,
+        "anchorMs": 0,
+        "peakBucket": 64,
+        "peakShare": 0.5333333333333333,
+        "maxCluster": 64,
+        "clusterWindowMs": 100,
+        "spanMs": 195.46726467087865,
+        "minMs": 902.4035582318902,
+        "maxMs": 1097.8708229027689,
+        "buckets": [
+          {
+            "bucket": 9,
+            "count": 56
+          },
+          {
+            "bucket": 10,
+            "count": 64
+          }
+        ]
+      },
+      {
+        "clients": 120,
+        "intervalMs": 1000,
+        "amplitude": 0.25,
+        "bucketMs": 100,
+        "anchorMs": 0,
+        "peakBucket": 23,
+        "peakShare": 0.19166666666666668,
+        "maxCluster": 33,
+        "clusterWindowMs": 100,
+        "spanMs": 488.6681616771966,
+        "minMs": 756.0088955797255,
+        "maxMs": 1244.6770572569221,
+        "buckets": [
+          {
+            "bucket": 7,
+            "count": 13
+          },
+          {
+            "bucket": 8,
+            "count": 21
+          },
+          {
+            "bucket": 9,
+            "count": 22
+          },
+          {
+            "bucket": 10,
+            "count": 22
+          },
+          {
+            "bucket": 11,
+            "count": 23
+          },
+          {
+            "bucket": 12,
+            "count": 19
+          }
+        ]
+      },
+      {
+        "clients": 120,
+        "intervalMs": 1000,
+        "amplitude": 0.5,
+        "bucketMs": 100,
+        "anchorMs": 0,
+        "peakBucket": 19,
+        "peakShare": 0.15833333333333333,
+        "maxCluster": 22,
+        "clusterWindowMs": 100,
+        "spanMs": 977.3363233543932,
+        "minMs": 512.017791159451,
+        "maxMs": 1489.3541145138443,
+        "buckets": [
+          {
+            "bucket": 5,
+            "count": 13
+          },
+          {
+            "bucket": 6,
+            "count": 13
+          },
+          {
+            "bucket": 7,
+            "count": 8
+          },
+          {
+            "bucket": 8,
+            "count": 6
+          },
+          {
+            "bucket": 9,
+            "count": 16
+          },
+          {
+            "bucket": 10,
+            "count": 6
+          },
+          {
+            "bucket": 11,
+            "count": 16
+          },
+          {
+            "bucket": 12,
+            "count": 10
+          },
+          {
+            "bucket": 13,
+            "count": 13
+          },
+          {
+            "bucket": 14,
+            "count": 19
+          }
+        ]
+      }
+    ]
+  }
+}

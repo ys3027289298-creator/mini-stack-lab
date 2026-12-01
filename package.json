@@ -2,5 +2,10 @@
   "name": "mini-stack-lab",
   "type": "module",
   "private": true,
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "resilience": "node resilience/replay.mjs",
+    "resilience:json": "node resilience/replay.mjs --json",
+    "resilience:params": "node resilience/replay.mjs --write-params resilience/params.json"
+  }
 }
