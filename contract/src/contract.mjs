@@ -43,3 +43,47 @@ export function defineContract(name, fields) {
     },
   };
 }
+
+// FNV-1a 哈希：采样判定要可复现，不能碰随机数
+function hash32(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+
+// 确定性采样：只看 requestId，同样的请求序列跑两次判定完全一致
+export function shouldSample(requestId, rate, total = 10000) {
+  if (rate <= 0) return false;
+  if (rate >= 1) return true;
+  return hash32(String(requestId)) % total < rate * total;
+}
+
+// 采样率 = 可承受开销预算 ÷ 单次校验开销；漏检率上界 = 1 - 采样率
+export function pickRate({ overheadBudget, checkCost }) {
+  if (checkCost <= 0) return 1;
+  return Math.min(1, Math.max(0, overheadBudget / checkCost));
+}
+
+// 运行时校验：契约检查只能发现声明不一致，
+// 实现与声明不一致（声明返回字符串、实际返回数字）编译期看不出来，要靠它抓
+export function withRuntimeCheck(contract, { rate, onViolation } = {}) {
+  let total = 0, sampled = 0, violations = 0;
+  const check = (requestId, payload) => {
+    total++;
+    if (!shouldSample(requestId, rate)) return { checked: false };
+    sampled++;
+    const r = contract.validate(payload);
+    if (!r.ok) { violations++; onViolation?.(requestId, r.errors); }
+    return { checked: true, ok: r.ok, errors: r.errors };
+  };
+  // 实测值，用来对照声明的三个数：采样率、漏检率上界、开销上界
+  check.stats = () => ({
+    total,
+    sampled,
+    violations,
+    sampleRate: total ? sampled / total : 0,
+    missRateBound: 1 - rate,
+    checksPerRequest: total ? sampled / total : 0,
+  });
+  return check;
+}
