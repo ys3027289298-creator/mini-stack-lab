@@ -1,0 +1,843 @@
+{
+  "tool": "mini-stack-lab/identity",
+  "version": "1.0.0",
+  "seed": 20261203,
+  "acceptance": {
+    "toleranceRatio": 0.2,
+    "replayRuns": 2,
+    "doubleReplayIdentical": true,
+    "headlineDuplicateRate": 0.07,
+    "headlineDuplicateRateBand": [
+      0.056,
+      0.084
+    ],
+    "requiredConclusions": [
+      "provider_cross_app_subject_first_else_explicit_binding",
+      "empty_values_excluded_from_all_equality",
+      "master_slave_link_table_preserve_all_history"
+    ],
+    "checks": [
+      {
+        "id": "duplicate_rate_formula_is_0_07",
+        "expected": 0.07,
+        "actual": 0.07,
+        "ok": true
+      },
+      {
+        "id": "cohort_realized_duplicate_rate_within_20pct",
+        "expected": 0.07,
+        "actual": 0.0735,
+        "ok": true
+      },
+      {
+        "id": "tape_double_replay_identical",
+        "ok": true
+      },
+      {
+        "id": "legacy_merge_double_replay_identical",
+        "ok": true
+      },
+      {
+        "id": "fixed_tape_every_person_single_master",
+        "ok": true
+      },
+      {
+        "id": "old_email_null_merge_reproduced_and_fixed",
+        "ok": true
+      },
+      {
+        "id": "legacy_orders_all_preserved",
+        "ok": true
+      },
+      {
+        "id": "phone_collision_manual_review_in_tape",
+        "ok": true
+      },
+      {
+        "id": "phone_collision_manual_review_in_legacy",
+        "ok": true
+      },
+      {
+        "id": "model_comparison_produces_choice",
+        "ok": true
+      }
+    ],
+    "allOk": true
+  },
+  "conclusions": [
+    {
+      "id": "C1-normalization-rule",
+      "topic": "标识的归一规则",
+      "rule": "服务商提供跨应用主体标识（wechat unionid / github 全局 id / google sub）且回调携带 → 统一用 provider:cross:<跨标识> 建主体键，网页版与移动版同键；服务商不提供（acme）或跨标识缺失 → 退回 provider:app:<appId>:<perAppId>，两个客户端必然分裂，只能靠用户主动绑定（bind + OTP/会话验证）建立主从关联。",
+      "code": "resolveSubject / PROVIDER_CAPABILITIES"
+    },
+    {
+      "id": "C2-null-handling",
+      "topic": "空值的处理",
+      "rule": "null/undefined/空串/纯空白在归一化时一律变为 null，不进入任何相等性判断，包括 null===null；邮箱大小写/空白归一、手机号去格式与 86 前缀后再比较。邮箱只作绑定提示，不作自动合并键。",
+      "formula": "P(误合) = P(空值占比) × P(空桶匹配撞到异用户 | 空值)",
+      "code": "normalizeEmail/normalizePhone/contactMatch/registerContacts"
+    },
+    {
+      "id": "C3-historical-merge",
+      "topic": "历史账号的合并方式",
+      "rule": "按「主账号 + 从账号关联表 account_links」合并：合并计划只承认共享归一主体键与已验证绑定两类证据；写稳定 linkId 的主从行、主体索引改指主账号；账号行与全部订单保留，订单按主从闭包聚合，登录经 resolveMaster 指向主账号。两个账号都有订单也不删任何数据；手机号/邮箱碰撞只进人工复核。",
+      "code": "buildMergePlan/applyMergePlan/ordersForMaster/createIdentityRegistry.addLink"
+    }
+  ],
+  "tape": {
+    "eventCount": 16,
+    "doubleReplayIdentical": true,
+    "attribution": [
+      {
+        "recordType": "login",
+        "eventId": "ev-001",
+        "seq": 1,
+        "personId": "P_WEI",
+        "provider": "wechat",
+        "client": "web",
+        "subjectKey": "wechat:cross:union_wei_0001",
+        "basis": "cross_app_subject",
+        "action": "created",
+        "accountId": "A_WEI",
+        "finalAccountId": "A_WEI"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-002",
+        "seq": 2,
+        "personId": "P_WEI",
+        "provider": "wechat",
+        "client": "mobile",
+        "subjectKey": "wechat:cross:union_wei_0001",
+        "basis": "cross_app_subject",
+        "action": "matched_subject",
+        "accountId": "A_WEI",
+        "finalAccountId": "A_WEI"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-003",
+        "seq": 3,
+        "personId": "P_LI",
+        "provider": "wechat",
+        "client": "web",
+        "subjectKey": "wechat:cross:union_li_0002",
+        "basis": "cross_app_subject",
+        "action": "created",
+        "accountId": "A_LI",
+        "finalAccountId": "A_LI"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-004",
+        "seq": 4,
+        "personId": "P_LI",
+        "provider": "wechat",
+        "client": "mobile",
+        "subjectKey": "wechat:cross:union_li_0002",
+        "basis": "cross_app_subject",
+        "action": "matched_subject",
+        "accountId": "A_LI",
+        "finalAccountId": "A_LI"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-005",
+        "seq": 5,
+        "personId": "P_ZHAO",
+        "provider": "wechat",
+        "client": "web",
+        "subjectKey": "wechat:cross:union_zhao_0003",
+        "basis": "cross_app_subject",
+        "action": "created",
+        "accountId": "A_ZHAO",
+        "finalAccountId": "A_ZHAO"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-006",
+        "seq": 6,
+        "personId": "P_WANG",
+        "provider": "acme",
+        "client": "web",
+        "subjectKey": "acme:app:acme-web-app:acme_web_uid_1001",
+        "basis": "per_app_identifier",
+        "action": "created",
+        "accountId": "A_WANG_WEB",
+        "finalAccountId": "A_WANG_WEB"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-007",
+        "seq": 7,
+        "personId": "P_WANG",
+        "provider": "acme",
+        "client": "mobile",
+        "subjectKey": "acme:app:acme-mobile-app:acme_mob_uid_2002",
+        "basis": "per_app_identifier",
+        "action": "created",
+        "accountId": "A_WANG_MOB",
+        "finalAccountId": "A_WANG_MOB",
+        "suggestionIds": [
+          "SUG_0001"
+        ]
+      },
+      {
+        "recordType": "bind",
+        "eventId": "ev-008",
+        "seq": 8,
+        "personId": "P_WANG",
+        "bindKind": "third_party",
+        "accountId": "A_WANG_WEB",
+        "action": "bound_and_linked",
+        "subjectKey": "acme:app:acme-mobile-app:acme_mob_uid_2002",
+        "basis": "per_app_identifier",
+        "linkId": "LNK_A_WANG_WEB__A_WANG_MOB",
+        "slaveAccountId": "A_WANG_MOB",
+        "finalAccountId": "A_WANG_WEB"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-009",
+        "seq": 9,
+        "personId": "P_WANG",
+        "provider": "acme",
+        "client": "mobile",
+        "subjectKey": "acme:app:acme-mobile-app:acme_mob_uid_2002",
+        "basis": "per_app_identifier",
+        "action": "matched_subject",
+        "accountId": "A_WANG_WEB",
+        "finalAccountId": "A_WANG_WEB"
+      },
+      {
+        "recordType": "register",
+        "eventId": "ev-010",
+        "seq": 10,
+        "personId": "P_LIN",
+        "accountId": "A_LIN",
+        "action": "registered",
+        "finalAccountId": "A_LIN"
+      },
+      {
+        "recordType": "register",
+        "eventId": "ev-011",
+        "seq": 11,
+        "personId": "P_CHEN",
+        "accountId": "A_CHEN",
+        "action": "registered",
+        "finalAccountId": "A_CHEN"
+      },
+      {
+        "recordType": "bind",
+        "eventId": "ev-012",
+        "seq": 12,
+        "personId": "P_CHEN",
+        "bindKind": "third_party",
+        "accountId": "A_CHEN",
+        "action": "subject_attached",
+        "subjectKey": "wechat:cross:union_chen_0004",
+        "basis": "cross_app_subject",
+        "reviewIds": [
+          "RV_0001"
+        ],
+        "finalAccountId": "A_CHEN"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-013",
+        "seq": 13,
+        "personId": "P_ZHOU",
+        "provider": "github",
+        "client": "web",
+        "subjectKey": "github:cross:gh_global_7001",
+        "basis": "cross_app_subject",
+        "action": "created",
+        "accountId": "A_ZHOU",
+        "finalAccountId": "A_ZHOU"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-014",
+        "seq": 14,
+        "personId": "P_ZHOU",
+        "provider": "github",
+        "client": "mobile",
+        "subjectKey": "github:cross:gh_global_7001",
+        "basis": "cross_app_subject",
+        "action": "matched_subject",
+        "accountId": "A_ZHOU",
+        "finalAccountId": "A_ZHOU"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-015",
+        "seq": 15,
+        "personId": "P_WU",
+        "provider": "google",
+        "client": "web",
+        "subjectKey": "google:cross:google_sub_8001",
+        "basis": "cross_app_subject",
+        "action": "created",
+        "accountId": "A_WU",
+        "finalAccountId": "A_WU"
+      },
+      {
+        "recordType": "login",
+        "eventId": "ev-016",
+        "seq": 16,
+        "personId": "P_WU",
+        "provider": "google",
+        "client": "mobile",
+        "subjectKey": "google:cross:google_sub_8001",
+        "basis": "cross_app_subject",
+        "action": "matched_subject",
+        "accountId": "A_WU",
+        "finalAccountId": "A_WU"
+      }
+    ],
+    "accounts": [
+      {
+        "accountId": "A_CHEN",
+        "createdAtSeq": 11,
+        "createdByEvent": "ev-011",
+        "kind": "local_register"
+      },
+      {
+        "accountId": "A_LI",
+        "createdAtSeq": 3,
+        "createdByEvent": "ev-003",
+        "kind": "login_created"
+      },
+      {
+        "accountId": "A_LIN",
+        "createdAtSeq": 10,
+        "createdByEvent": "ev-010",
+        "kind": "local_register"
+      },
+      {
+        "accountId": "A_WANG_MOB",
+        "createdAtSeq": 7,
+        "createdByEvent": "ev-007",
+        "kind": "login_created"
+      },
+      {
+        "accountId": "A_WANG_WEB",
+        "createdAtSeq": 6,
+        "createdByEvent": "ev-006",
+        "kind": "login_created"
+      },
+      {
+        "accountId": "A_WEI",
+        "createdAtSeq": 1,
+        "createdByEvent": "ev-001",
+        "kind": "login_created"
+      },
+      {
+        "accountId": "A_WU",
+        "createdAtSeq": 15,
+        "createdByEvent": "ev-015",
+        "kind": "login_created"
+      },
+      {
+        "accountId": "A_ZHAO",
+        "createdAtSeq": 5,
+        "createdByEvent": "ev-005",
+        "kind": "login_created"
+      },
+      {
+        "accountId": "A_ZHOU",
+        "createdAtSeq": 13,
+        "createdByEvent": "ev-013",
+        "kind": "login_created"
+      }
+    ],
+    "links": [
+      {
+        "linkId": "LNK_A_WANG_WEB__A_WANG_MOB",
+        "masterAccountId": "A_WANG_WEB",
+        "slaveAccountId": "A_WANG_MOB",
+        "reason": "active_binding:email_otp",
+        "evidence": "ev-008",
+        "sourceEventId": "ev-008",
+        "atSeq": 8,
+        "status": "active"
+      }
+    ],
+    "reviews": [
+      {
+        "reviewId": "RV_0001",
+        "status": "open",
+        "type": "phone_collision_on_third_party_bind",
+        "severity": "high",
+        "contactKind": "phone",
+        "contactKey": "phone:13800001111",
+        "eventId": "ev-012",
+        "targetAccountId": "A_CHEN",
+        "subjectKey": "wechat:cross:union_chen_0004",
+        "otherAccountIds": [
+          "A_LIN"
+        ],
+        "reason": "第三方返回手机号与其他账号手机号相同（换号/共用/资料错误）；据此判同一人会误合，必须人工确认"
+      }
+    ],
+    "suggestions": [
+      {
+        "suggestionId": "SUG_0001",
+        "status": "open",
+        "type": "email_link_hint",
+        "severity": "info",
+        "contactKind": "email",
+        "contactKey": "email:wang@example.com",
+        "eventId": "ev-007",
+        "accountId": "A_WANG_MOB",
+        "otherAccountId": "A_WANG_WEB",
+        "message": "邮箱一致只作绑定提示：默认按标识建号，引导用户主动绑定，不自动归并"
+      }
+    ],
+    "openReviewCount": 1,
+    "labeledEvaluation": {
+      "evaluatedEvents": 14,
+      "persons": 8,
+      "splitPersons": [],
+      "mismergedMasters": [],
+      "ok": true
+    },
+    "baselineLegacyPerApp": {
+      "accountCount": 11,
+      "splitPersons": [
+        {
+          "personId": "P_WEI",
+          "accountCount": 2,
+          "accounts": [
+            "OLD_wechat:app:wx-open-mobile:ox_wei_mob_0002",
+            "OLD_wechat:app:wx-open-web:ox_wei_web_0001"
+          ]
+        },
+        {
+          "personId": "P_LI",
+          "accountCount": 2,
+          "accounts": [
+            "OLD_wechat:app:wx-open-mobile:ox_li_mob_0004",
+            "OLD_wechat:app:wx-open-web:ox_li_web_0003"
+          ]
+        },
+        {
+          "personId": "P_WANG",
+          "accountCount": 2,
+          "accounts": [
+            "OLD_acme:app:acme-mobile-app:acme_mob_uid_2002",
+            "OLD_acme:app:acme-web-app:acme_web_uid_1001"
+          ]
+        },
+        {
+          "personId": "P_ZHOU",
+          "accountCount": 2,
+          "accounts": [
+            "OLD_github:app:gh-mobile-app:gh_mob_uid_7001",
+            "OLD_github:app:gh-web-app:gh_web_uid_7001"
+          ]
+        },
+        {
+          "personId": "P_WU",
+          "accountCount": 2,
+          "accounts": [
+            "OLD_google:app:g-mobile-app:g_mob_sub_8001",
+            "OLD_google:app:g-web-app:g_web_sub_8001"
+          ]
+        }
+      ]
+    },
+    "baselineLegacyEmailNull": {
+      "emptyBucketAccount": "OLDMAIL_EMPTY",
+      "mismergedEvents": [
+        {
+          "eventId": "ev-005",
+          "personId": "P_ZHAO",
+          "attributedToPerson": "P_LI",
+          "accountId": "OLDMAIL_EMPTY",
+          "empty": true
+        }
+      ]
+    }
+  },
+  "legacyMerge": {
+    "doubleReplayIdentical": true,
+    "groups": [
+      {
+        "groupId": "MG_001",
+        "masterAccountId": "LEG_WEI_WEB",
+        "slaveAccountIds": [
+          "LEG_WEI_MOB"
+        ],
+        "memberAccountIds": [
+          "LEG_WEI_MOB",
+          "LEG_WEI_WEB"
+        ],
+        "evidence": [
+          {
+            "type": "cross_app_subject",
+            "key": "wechat:cross:union_wei_0001"
+          }
+        ],
+        "ordersOnBoth": true
+      },
+      {
+        "groupId": "MG_002",
+        "masterAccountId": "LEG_LI_WEB",
+        "slaveAccountIds": [
+          "LEG_LI_MOB"
+        ],
+        "memberAccountIds": [
+          "LEG_LI_MOB",
+          "LEG_LI_WEB"
+        ],
+        "evidence": [
+          {
+            "type": "cross_app_subject",
+            "key": "wechat:cross:union_li_0002"
+          }
+        ],
+        "ordersOnBoth": true
+      },
+      {
+        "groupId": "MG_003",
+        "masterAccountId": "LEG_WANG_WEB",
+        "slaveAccountIds": [
+          "LEG_WANG_MOB"
+        ],
+        "memberAccountIds": [
+          "LEG_WANG_MOB",
+          "LEG_WANG_WEB"
+        ],
+        "evidence": [
+          {
+            "type": "verified_binding",
+            "bindingId": "BND-001",
+            "verifiedBy": "email_otp"
+          }
+        ],
+        "ordersOnBoth": true
+      }
+    ],
+    "contactReviews": [
+      {
+        "reviewId": "CR_001",
+        "type": "phone_collision",
+        "contactKey": "phone:13800001111",
+        "kind": "phone",
+        "normalized": "13800001111",
+        "accountIds": [
+          "LEG_CHEN",
+          "LEG_LIN"
+        ],
+        "severity": "high",
+        "action": "manual_confirmation_before_merge",
+        "status": "open"
+      }
+    ],
+    "nullContactsSkipped": 11,
+    "applied": {
+      "created": 3,
+      "idempotent": 0,
+      "links": [
+        {
+          "linkId": "LNK_LEG_WEI_WEB__LEG_WEI_MOB",
+          "masterAccountId": "LEG_WEI_WEB",
+          "slaveAccountId": "LEG_WEI_MOB",
+          "reason": "historical_merge",
+          "groupId": "MG_001",
+          "evidence": [
+            "cross_app_subject"
+          ],
+          "status": "active"
+        },
+        {
+          "linkId": "LNK_LEG_LI_WEB__LEG_LI_MOB",
+          "masterAccountId": "LEG_LI_WEB",
+          "slaveAccountId": "LEG_LI_MOB",
+          "reason": "historical_merge",
+          "groupId": "MG_002",
+          "evidence": [
+            "cross_app_subject"
+          ],
+          "status": "active"
+        },
+        {
+          "linkId": "LNK_LEG_WANG_WEB__LEG_WANG_MOB",
+          "masterAccountId": "LEG_WANG_WEB",
+          "slaveAccountId": "LEG_WANG_MOB",
+          "reason": "historical_merge",
+          "groupId": "MG_003",
+          "evidence": [
+            "verified_binding"
+          ],
+          "status": "active"
+        }
+      ]
+    },
+    "orderPartition": {
+      "views": [
+        {
+          "masterAccountId": "LEG_CHEN",
+          "memberAccountIds": [
+            "LEG_CHEN"
+          ],
+          "orderIds": [
+            "O-C-1"
+          ],
+          "orderCount": 1,
+          "totalAmountFen": 9900,
+          "byAccount": {
+            "LEG_CHEN": {
+              "orderCount": 1,
+              "amountFen": 9900
+            }
+          }
+        },
+        {
+          "masterAccountId": "LEG_LIN",
+          "memberAccountIds": [
+            "LEG_LIN"
+          ],
+          "orderIds": [
+            "O-LN-1"
+          ],
+          "orderCount": 1,
+          "totalAmountFen": 19900,
+          "byAccount": {
+            "LEG_LIN": {
+              "orderCount": 1,
+              "amountFen": 19900
+            }
+          }
+        },
+        {
+          "masterAccountId": "LEG_LI_WEB",
+          "memberAccountIds": [
+            "LEG_LI_MOB",
+            "LEG_LI_WEB"
+          ],
+          "orderIds": [
+            "O-LM-1",
+            "O-LW-1"
+          ],
+          "orderCount": 2,
+          "totalAmountFen": 13800,
+          "byAccount": {
+            "LEG_LI_WEB": {
+              "orderCount": 1,
+              "amountFen": 5900
+            },
+            "LEG_LI_MOB": {
+              "orderCount": 1,
+              "amountFen": 7900
+            }
+          }
+        },
+        {
+          "masterAccountId": "LEG_WANG_WEB",
+          "memberAccountIds": [
+            "LEG_WANG_MOB",
+            "LEG_WANG_WEB"
+          ],
+          "orderIds": [
+            "O-GM-1",
+            "O-GW-1"
+          ],
+          "orderCount": 2,
+          "totalAmountFen": 17800,
+          "byAccount": {
+            "LEG_WANG_WEB": {
+              "orderCount": 1,
+              "amountFen": 12900
+            },
+            "LEG_WANG_MOB": {
+              "orderCount": 1,
+              "amountFen": 4900
+            }
+          }
+        },
+        {
+          "masterAccountId": "LEG_WEI_WEB",
+          "memberAccountIds": [
+            "LEG_WEI_MOB",
+            "LEG_WEI_WEB"
+          ],
+          "orderIds": [
+            "O-WM-1",
+            "O-WW-1",
+            "O-WW-2"
+          ],
+          "orderCount": 3,
+          "totalAmountFen": 58700,
+          "byAccount": {
+            "LEG_WEI_WEB": {
+              "orderCount": 2,
+              "amountFen": 28800
+            },
+            "LEG_WEI_MOB": {
+              "orderCount": 1,
+              "amountFen": 29900
+            }
+          }
+        },
+        {
+          "masterAccountId": "LEG_ZHAO",
+          "memberAccountIds": [
+            "LEG_ZHAO"
+          ],
+          "orderIds": [
+            "O-Z-1"
+          ],
+          "orderCount": 1,
+          "totalAmountFen": 1500,
+          "byAccount": {
+            "LEG_ZHAO": {
+              "orderCount": 1,
+              "amountFen": 1500
+            }
+          }
+        }
+      ],
+      "allOrderIds": [
+        "O-C-1",
+        "O-GM-1",
+        "O-GW-1",
+        "O-LM-1",
+        "O-LN-1",
+        "O-LW-1",
+        "O-WM-1",
+        "O-WW-1",
+        "O-WW-2",
+        "O-Z-1"
+      ],
+      "preserved": true,
+      "totalOrders": 10,
+      "totalAmountFen": 121600
+    }
+  },
+  "cohort": {
+    "n": 2000,
+    "realized": {
+      "dualClientShare": 0.366,
+      "unnormalizedAmongDual": 0.20081967213114754,
+      "dualUnnormalizedShare": 0.0735,
+      "emptyEmailShare": 0.27
+    },
+    "duplicateRateFormula": {
+      "expression": "dupRate ≈ pDualClient × pUnnormalizedAmongDual",
+      "pDualClient": 0.35,
+      "pUnnormalizedAmongDual": 0.2,
+      "product": 0.06999999999999999,
+      "anchor": 0.07,
+      "within20Percent": true
+    },
+    "emailMismerge": {
+      "expression": "pMismergeEmail = pEmptyEmail × pUserOverlap",
+      "emptyCount": 540,
+      "emptyMismerged": 539,
+      "rNull": 0.27,
+      "pUserOverlap": 0.9981481481481481,
+      "formulaRisk": 0.2695,
+      "empiricalMismergeRate": 0.2695,
+      "mismergedDecisions": 539,
+      "nullSafePolicy": {
+        "mismerged": 0,
+        "nonEmptyEmails": 1460,
+        "emptyExcluded": 540
+      }
+    }
+  },
+  "loginModels": {
+    "direct_subject_create": {
+      "id": "direct_subject_create",
+      "label": "模型 A：第三方标识直接建账号（默认路径）",
+      "converted": 1777,
+      "clickThirdParty": 1848,
+      "callbackOk": 1777,
+      "dupPersons": 50,
+      "mismergedUsers": 0,
+      "reviewItems": 0,
+      "conversionRate": 0.8885,
+      "duplicateRate": 0.028137310073157007,
+      "dupShareOfCohort": 0.025
+    },
+    "register_then_bind": {
+      "id": "register_then_bind",
+      "label": "模型 B：先注册本站账号（邮箱/手机验证）再绑定第三方",
+      "converted": 1240,
+      "clickRegister": 1725,
+      "formCompleted": 1353,
+      "bindThirdParty": 1240,
+      "dupPersons": 18,
+      "mismergedUsers": 0,
+      "reviewItems": 0,
+      "conversionRate": 0.62,
+      "duplicateRate": 0.014516129032258065,
+      "dupShareOfCohort": 0.009
+    },
+    "ranking": {
+      "rule": "期望成本 = 未转化人数×wLost + 重复账号数×wDup + 误合人数×wMismerge + 复核项×wReview；两项指标（转化率越高越好、重复率越低越好）并列后用同一成本尺子裁决",
+      "costs": {
+        "direct_subject_create": 423,
+        "register_then_bind": 832
+      },
+      "byConversionDesc": [
+        "direct_subject_create",
+        "register_then_bind"
+      ],
+      "byDuplicateRateAsc": [
+        "register_then_bind",
+        "direct_subject_create"
+      ],
+      "breakEvenDuplicateCost": 16.78125,
+      "sensitivity": [
+        {
+          "duplicateAccountWeight": 1,
+          "costDirect": 273,
+          "costRegisterBind": 778,
+          "chosen": "direct_subject_create"
+        },
+        {
+          "duplicateAccountWeight": 2,
+          "costDirect": 323,
+          "costRegisterBind": 796,
+          "chosen": "direct_subject_create"
+        },
+        {
+          "duplicateAccountWeight": 4,
+          "costDirect": 423,
+          "costRegisterBind": 832,
+          "chosen": "direct_subject_create"
+        },
+        {
+          "duplicateAccountWeight": 8,
+          "costDirect": 623,
+          "costRegisterBind": 904,
+          "chosen": "direct_subject_create"
+        },
+        {
+          "duplicateAccountWeight": 16,
+          "costDirect": 1023,
+          "costRegisterBind": 1048,
+          "chosen": "direct_subject_create"
+        },
+        {
+          "duplicateAccountWeight": 32,
+          "costDirect": 1823,
+          "costRegisterBind": 1336,
+          "chosen": "register_then_bind"
+        }
+      ],
+      "chosen": "direct_subject_create",
+      "weights": {
+        "lostConversionUser": 1,
+        "duplicateAccount": 4,
+        "mismergedAccount": 100,
+        "manualReviewItem": 0.5,
+        "note": "代价量级按复盘结论设定：误合（两个用户订单混在一起）是数据完整性事故，权重最高；重复账号可由主从合并无损修复，边际成本低；流失转化按一个用户单位计"
+      }
+    }
+  }
+}

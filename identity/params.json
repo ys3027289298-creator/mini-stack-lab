@@ -1,0 +1,51 @@
+{
+  "tool": "mini-stack-lab/identity",
+  "version": "1.0.0",
+  "seed": 20261203,
+  "note": "统计输入来自线上复盘口径；cohort 用固定 seed 确定性生成，replay 会同时给出参数乘积（式子）与队列实测值互相印证。",
+  "factors": {
+    "dualClientShare": 0.35,
+    "dualClientShareNote": "有网页+移动双客户端登录习惯的用户占比（登录事件客户端分布统计）",
+    "unnormalizedAmongDual": 0.20,
+    "unnormalizedAmongDualNote": "双端用户中两个标识未能归一到同一主体的条件概率：服务商不提供跨应用主体标识、或跨标识缺失、或用户尚未主动绑定",
+    "emptyEmailShare": 0.30,
+    "emptyEmailShareNote": "未授予邮箱权限、回调邮箱为空（null/空串/纯空白）的登录占比",
+    "residualBindingCompletion": 0.65,
+    "residualBindingCompletionNote": "无跨应用主体的残留分裂用户中，被绑定引导/客服协助完成主动绑定的比例"
+  },
+  "loginModels": {
+    "direct_subject_create": {
+      "label": "模型 A：第三方标识直接建账号（默认路径）",
+      "clickThirdParty": 0.92,
+      "callbackOk": 0.96,
+      "note": "点第三方登录→回调成功即建号，路径最短；归一规则 + 空值排除 + 绑定引导 + 主从合并兜底"
+    },
+    "register_then_bind": {
+      "label": "模型 B：先注册本站账号（邮箱/手机验证）再绑定第三方",
+      "clickRegister": 0.85,
+      "formCompleted": 0.80,
+      "bindThirdParty": 0.90,
+      "doubleRegister": 0.012,
+      "note": "本地已验证账号是唯一锚点，两端第三方主体都绑到同一本地号；多一步注册/验证，重复只来自重复注册"
+    }
+  },
+  "costWeights": {
+    "lostConversionUser": 1,
+    "duplicateAccount": 4,
+    "mismergedAccount": 100,
+    "manualReviewItem": 0.5,
+    "note": "代价量级按复盘结论设定：误合（两个用户订单混在一起）是数据完整性事故，权重最高；重复账号可由主从合并无损修复，边际成本低；流失转化按一个用户单位计"
+  },
+  "acceptance": {
+    "toleranceRatio": 0.2,
+    "replayRuns": 2,
+    "doubleReplayIdentical": true,
+    "headlineDuplicateRate": 0.07,
+    "headlineDuplicateRateBand": [0.056, 0.084],
+    "requiredConclusions": [
+      "provider_cross_app_subject_first_else_explicit_binding",
+      "empty_values_excluded_from_all_equality",
+      "master_slave_link_table_preserve_all_history"
+    ]
+  }
+}

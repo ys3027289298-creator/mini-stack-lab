@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "name": "identity-login-tape",
+    "description": "第三方登录账号归一/合并的确定性事件胶带 + 修复前历史库快照。personId 是标注的真实自然人，仅供指标与验收评估使用；归一/合并算法绝不读取它。",
+    "seed": 20261203,
+    "eventOrder": "按 seq 升序处理；seq 相同按 eventId。重放器会先排序，因此事件在文件中的排列顺序不影响归属。",
+    "scenarios": [
+      "P_WEI：微信两个客户端分属两个应用，靠同一 unionid 归一（有跨应用主体标识）",
+      "P_LI：微信双端都没给邮箱（null 与空串），unionid 仍归一；空邮箱不得参与相等",
+      "P_ZHAO：邮箱是纯空白，旧邮箱归并会把他并进 P_LI 的空邮箱桶（误合），新规则显式排除空值",
+      "P_WANG：acme 服务商只给应用内标识、无跨应用主体；双端判成两个账号后，靠用户 email_otp 主动绑定建主从关联",
+      "P_LIN/P_CHEN：第三方带回的手机号与另一个账号已验证手机号相同 → 人工复核，禁止自动合并",
+      "P_ZHOU/P_WU：GitHub 全局数字 id、Google sub 都是跨应用主体，双端直接归一"
+    ]
+  },
+  "events": [
+    { "seq": 1, "eventId": "ev-001", "type": "login", "personId": "P_WEI", "ts": "2026-11-01T09:00:00Z", "provider": "wechat", "client": "web", "appId": "wx-open-web", "perAppId": "ox_wei_web_0001", "crossAppId": "union_wei_0001", "email": "wei@example.com", "phone": null, "accountId": "A_WEI" },
+    { "seq": 2, "eventId": "ev-002", "type": "login", "personId": "P_WEI", "ts": "2026-11-01T09:05:00Z", "provider": "wechat", "client": "mobile", "appId": "wx-open-mobile", "perAppId": "ox_wei_mob_0002", "crossAppId": "union_wei_0001", "email": "wei@example.com", "phone": null, "accountId": "A_WEI" },
+    { "seq": 3, "eventId": "ev-003", "type": "login", "personId": "P_LI", "ts": "2026-11-02T10:00:00Z", "provider": "wechat", "client": "web", "appId": "wx-open-web", "perAppId": "ox_li_web_0003", "crossAppId": "union_li_0002", "email": null, "phone": null, "accountId": "A_LI" },
+    { "seq": 4, "eventId": "ev-004", "type": "login", "personId": "P_LI", "ts": "2026-11-02T10:20:00Z", "provider": "wechat", "client": "mobile", "appId": "wx-open-mobile", "perAppId": "ox_li_mob_0004", "crossAppId": "union_li_0002", "email": "", "phone": null, "accountId": "A_LI" },
+    { "seq": 5, "eventId": "ev-005", "type": "login", "personId": "P_ZHAO", "ts": "2026-11-02T11:00:00Z", "provider": "wechat", "client": "web", "appId": "wx-open-web", "perAppId": "ox_zhao_web_0005", "crossAppId": "union_zhao_0003", "email": "   ", "phone": null, "accountId": "A_ZHAO" },
+    { "seq": 6, "eventId": "ev-006", "type": "login", "personId": "P_WANG", "ts": "2026-11-03T08:00:00Z", "provider": "acme", "client": "web", "appId": "acme-web-app", "perAppId": "acme_web_uid_1001", "crossAppId": null, "email": "Wang@Example.com", "phone": null, "accountId": "A_WANG_WEB" },
+    { "seq": 7, "eventId": "ev-007", "type": "login", "personId": "P_WANG", "ts": "2026-11-03T08:30:00Z", "provider": "acme", "client": "mobile", "appId": "acme-mobile-app", "perAppId": "acme_mob_uid_2002", "crossAppId": null, "email": "wang@example.com", "phone": null, "accountId": "A_WANG_MOB" },
+    { "seq": 8, "eventId": "ev-008", "type": "bind", "bindKind": "third_party", "personId": "P_WANG", "ts": "2026-11-03T09:00:00Z", "accountId": "A_WANG_WEB", "provider": "acme", "client": "mobile", "appId": "acme-mobile-app", "perAppId": "acme_mob_uid_2002", "crossAppId": null, "email": "wang@example.com", "phone": null, "verifiedBy": "email_otp" },
+    { "seq": 9, "eventId": "ev-009", "type": "login", "personId": "P_WANG", "ts": "2026-11-03T09:05:00Z", "provider": "acme", "client": "mobile", "appId": "acme-mobile-app", "perAppId": "acme_mob_uid_2002", "crossAppId": null, "email": "wang@example.com", "phone": null, "accountId": "A_WANG_MOB" },
+    { "seq": 10, "eventId": "ev-010", "type": "register", "personId": "P_LIN", "ts": "2026-11-04T12:00:00Z", "accountId": "A_LIN", "phone": "13800001111", "email": null, "verifiedBy": "phone_otp" },
+    { "seq": 11, "eventId": "ev-011", "type": "register", "personId": "P_CHEN", "ts": "2026-11-04T13:00:00Z", "accountId": "A_CHEN", "phone": "13800002222", "email": "chen@example.com", "verifiedBy": "phone_otp" },
+    { "seq": 12, "eventId": "ev-012", "type": "bind", "bindKind": "third_party", "personId": "P_CHEN", "ts": "2026-11-04T14:00:00Z", "accountId": "A_CHEN", "provider": "wechat", "client": "web", "appId": "wx-open-web", "perAppId": "ox_chen_web_0012", "crossAppId": "union_chen_0004", "email": "chen@example.com", "phone": "13800001111", "verifiedBy": "session" },
+    { "seq": 13, "eventId": "ev-013", "type": "login", "personId": "P_ZHOU", "ts": "2026-11-05T09:00:00Z", "provider": "github", "client": "web", "appId": "gh-web-app", "perAppId": "gh_web_uid_7001", "crossAppId": "gh_global_7001", "email": "zhou@example.com", "phone": null, "accountId": "A_ZHOU" },
+    { "seq": 14, "eventId": "ev-014", "type": "login", "personId": "P_ZHOU", "ts": "2026-11-05T09:10:00Z", "provider": "github", "client": "mobile", "appId": "gh-mobile-app", "perAppId": "gh_mob_uid_7001", "crossAppId": "gh_global_7001", "email": "zhou@example.com", "phone": null, "accountId": "A_ZHOU" },
+    { "seq": 15, "eventId": "ev-015", "type": "login", "personId": "P_WU", "ts": "2026-11-06T09:00:00Z", "provider": "google", "client": "web", "appId": "g-web-app", "perAppId": "g_web_sub_8001", "crossAppId": "google_sub_8001", "email": "wu@example.com", "phone": null, "accountId": "A_WU" },
+    { "seq": 16, "eventId": "ev-016", "type": "login", "personId": "P_WU", "ts": "2026-11-06T09:10:00Z", "provider": "google", "client": "mobile", "appId": "g-mobile-app", "perAppId": "g_mob_sub_8001", "crossAppId": "google_sub_8001", "email": "wu@example.com", "phone": null, "accountId": "A_WU" }
+  ],
+  "legacy": {
+    "note": "修复前按各应用 per-app 标识建账号后的历史库快照。合并计划只允许用「归一化主体键」和「已验证绑定」作证据；空邮箱、未验证手机号一律不分组，只进人工复核。",
+    "accounts": [
+      { "accountId": "LEG_WEI_WEB", "personId": "P_WEI", "createdSeq": 101, "createdAt": "2026-09-01T01:00:00Z", "provider": "wechat", "appId": "wx-open-web", "perAppId": "ox_wei_web_0001", "crossAppId": "union_wei_0001", "email": "wei@example.com", "phone": null },
+      { "accountId": "LEG_WEI_MOB", "personId": "P_WEI", "createdSeq": 102, "createdAt": "2026-09-02T01:00:00Z", "provider": "wechat", "appId": "wx-open-mobile", "perAppId": "ox_wei_mob_0002", "crossAppId": "union_wei_0001", "email": "wei@example.com", "phone": null },
+      { "accountId": "LEG_LI_WEB", "personId": "P_LI", "createdSeq": 103, "createdAt": "2026-09-03T01:00:00Z", "provider": "wechat", "appId": "wx-open-web", "perAppId": "ox_li_web_0003", "crossAppId": "union_li_0002", "email": null, "phone": null },
+      { "accountId": "LEG_LI_MOB", "personId": "P_LI", "createdSeq": 104, "createdAt": "2026-09-04T01:00:00Z", "provider": "wechat", "appId": "wx-open-mobile", "perAppId": "ox_li_mob_0004", "crossAppId": "union_li_0002", "email": "", "phone": null },
+      { "accountId": "LEG_ZHAO", "personId": "P_ZHAO", "createdSeq": 105, "createdAt": "2026-09-05T01:00:00Z", "provider": "wechat", "appId": "wx-open-web", "perAppId": "ox_zhao_web_0005", "crossAppId": null, "email": null, "phone": null },
+      { "accountId": "LEG_WANG_WEB", "personId": "P_WANG", "createdSeq": 106, "createdAt": "2026-09-06T01:00:00Z", "provider": "acme", "appId": "acme-web-app", "perAppId": "acme_web_uid_1001", "crossAppId": null, "email": "wang@example.com", "phone": null },
+      { "accountId": "LEG_WANG_MOB", "personId": "P_WANG", "createdSeq": 107, "createdAt": "2026-09-07T01:00:00Z", "provider": "acme", "appId": "acme-mobile-app", "perAppId": "acme_mob_uid_2002", "crossAppId": null, "email": "wang@example.com", "phone": null },
+      { "accountId": "LEG_CHEN", "personId": "P_CHEN", "createdSeq": 108, "createdAt": "2026-09-08T01:00:00Z", "email": "chen@example.com", "phone": "13800001111" },
+      { "accountId": "LEG_LIN", "personId": "P_LIN", "createdSeq": 109, "createdAt": "2026-09-09T01:00:00Z", "email": null, "phone": "13800001111" }
+    ],
+    "bindings": [
+      { "bindingId": "BND-001", "masterAccountId": "LEG_WANG_WEB", "slaveAccountId": "LEG_WANG_MOB", "verifiedBy": "email_otp", "atSeq": 201 }
+    ],
+    "orders": [
+      { "orderId": "O-WW-1", "accountId": "LEG_WEI_WEB", "amountFen": 19900, "createdAt": "2026-09-10T10:00:00Z" },
+      { "orderId": "O-WW-2", "accountId": "LEG_WEI_WEB", "amountFen": 8900, "createdAt": "2026-09-11T10:00:00Z" },
+      { "orderId": "O-WM-1", "accountId": "LEG_WEI_MOB", "amountFen": 29900, "createdAt": "2026-09-12T10:00:00Z" },
+      { "orderId": "O-LW-1", "accountId": "LEG_LI_WEB", "amountFen": 5900, "createdAt": "2026-09-12T11:00:00Z" },
+      { "orderId": "O-LM-1", "accountId": "LEG_LI_MOB", "amountFen": 7900, "createdAt": "2026-09-13T11:00:00Z" },
+      { "orderId": "O-Z-1", "accountId": "LEG_ZHAO", "amountFen": 1500, "createdAt": "2026-09-13T12:00:00Z" },
+      { "orderId": "O-GW-1", "accountId": "LEG_WANG_WEB", "amountFen": 12900, "createdAt": "2026-09-14T12:00:00Z" },
+      { "orderId": "O-GM-1", "accountId": "LEG_WANG_MOB", "amountFen": 4900, "createdAt": "2026-09-15T12:00:00Z" },
+      { "orderId": "O-C-1", "accountId": "LEG_CHEN", "amountFen": 9900, "createdAt": "2026-09-16T12:00:00Z" },
+      { "orderId": "O-LN-1", "accountId": "LEG_LIN", "amountFen": 19900, "createdAt": "2026-09-17T12:00:00Z" }
+    ]
+  }
+}
