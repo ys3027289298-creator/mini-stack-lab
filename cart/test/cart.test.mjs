@@ -49,3 +49,30 @@ test('库存不足时降数量', () => {
   c.sweep(() => ({ ok: true, stock: 2 }));
   assert.equal(c.list()[0].qty, 2);
 });
+test('支持整数分快照价', () => {
+  const c = createCart();
+  c.add('a', 1, { priceCents: 3990 });
+  assert.equal(c.total().cents, 3990);
+  assert.equal(c.total().amount, 39.9);
+});
+test('合并数量时保留首次加入的快照价', () => {
+  const c = createCart();
+  c.add('a', 1, { price: 39.9 });
+  c.add('a', 2); // 本次不带价格，不应把快照价冲成 0
+  const line = c.list()[0];
+  assert.equal(line.qty, 3);
+  assert.equal(line.priceCents, 3990);
+  assert.equal(c.total().cents, 3990 * 3);
+});
+test('再次加购显式带新价时以新价为快照', () => {
+  const c = createCart();
+  c.add('a', 1, { priceCents: 3990 });
+  c.add('a', 1, { priceCents: 4290 });
+  assert.equal(c.list()[0].priceCents, 4290);
+  assert.equal(c.total().cents, 4290 * 2);
+});
+test('多件 39.9 累加在分上不丢精度', () => {
+  const c = createCart();
+  for (let i = 0; i < 20; i++) c.add(`s${i}`, 1, { priceCents: 3990 });
+  assert.equal(c.total().cents, 3990 * 20);
+});

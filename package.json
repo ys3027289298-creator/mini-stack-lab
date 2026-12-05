@@ -2,5 +2,9 @@
   "name": "mini-stack-lab",
   "type": "module",
   "private": true,
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "scenario": "node checkout/scripts/cart-flow-replay.mjs",
+    "sync-sim": "node sync/bench/sync-modes-sim.mjs"
+  }
 }
