@@ -2,5 +2,9 @@
   "name": "mini-stack-lab",
   "type": "module",
   "private": true,
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "bench:edge": "node edge/bench/edge-policy-sim.mjs",
+    "check:coupon": "node coupon/scripts/replay-check.mjs"
+  }
 }
