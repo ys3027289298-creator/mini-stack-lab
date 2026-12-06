@@ -39,3 +39,33 @@ export function reward(amount, depth, { rates = [0.1, 0.05, 0.02] } = {}) {
 export function once(relations, invitee) {
   return relations.some((r) => r.invitee === invitee) ? { ok: false, reason: 'already_bound' } : { ok: true };
 }
+
+// 计入订单：已完成、未退款、且过了售后窗口才计入
+// 式子：计入订单数 = |{ o : o.completed 且 !o.refunded 且 now >= o.completedAt + 售后窗口 }|
+// 只看「有没有下单」会被最小单+秒退款刷穿，必须看完成态
+export function qualifyingOrders(orders, { now = () => Date.now(), afterSalesDays = 7 } = {}) {
+  const t = now();
+  const windowMs = afterSalesDays * 86400000;
+  return orders.filter((o) => o.completed && !o.refunded && t >= o.completedAt + windowMs);
+}
+
+// 设备指纹：机型 + 系统版本 + 屏幕参数合成，稳定性由这三项的组合唯一性定出
+export function fingerprint({ model, os, screen }) {
+  return [model, os, screen].join('|');
+}
+
+// 同设备多账号合并计算奖励上限，上限取值按正常家庭共用设备的情况定出
+export function deviceRewarded(ledger, deviceId) {
+  return ledger.filter((e) => e.deviceId === deviceId).length;
+}
+
+// 发放：每笔写一条流水；总量硬顶由财务审批额度定死，到顶停发
+// 取舍：条件严则刷不动，但真实用户也可能被设备上限误伤
+export function issue(ledger, entry, { budgetCap, perDeviceCap = 3, now = () => Date.now() } = {}) {
+  const used = ledger.reduce((s, e) => s + e.amount, 0);
+  if (used + entry.amount > budgetCap) return { ok: false, reason: 'budget_exhausted', used, cap: budgetCap };
+  const onDevice = deviceRewarded(ledger, entry.deviceId);
+  if (onDevice >= perDeviceCap) return { ok: false, reason: 'device_cap', onDevice };
+  ledger.push({ ...entry, at: entry.at ?? now() });
+  return { ok: true, used: used + entry.amount };
+}
