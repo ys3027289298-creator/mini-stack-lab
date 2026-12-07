@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "algorithm": "sha256",
+  "fingerprint": "393bd863e467dd33ba2fb18ed415356e815809af42d7b057f5667fd9fa5711be",
+  "pins": {
+    "audit.chainVerificationEnabled": true,
+    "audit.retentionDays": 180,
+    "experimental.aiReceiptOcr": false,
+    "feature.newExpenseForm": false,
+    "finance.syncBatchSize": 500,
+    "finance.syncEnabled": true,
+    "notify.approvalChannel": "feishu",
+    "notify.timeoutEscalationHours": 24,
+    "reimburse.approvalRequired": true,
+    "reimburse.approvalThresholdCents": 50000,
+    "reimburse.autoApproveBelowCents": 0,
+    "reimburse.legacyDirectPay": false,
+    "reimburse.receiptRequired": true
+  }
+}
